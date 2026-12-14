@@ -32,6 +32,30 @@
 		"directory": "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Source"
 	},
 	{
+		"file": "C:\\Vlad\\Gits\\ControlWorkUE\\Source\\ControlWorkUE\\Private\\MagicProjectile.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+			"@C:\\Vlad\\Gits\\ControlWorkUE\\.vscode\\compileCommands_Default\\ControlWorkUE.0.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Source"
+	},
+	{
+		"file": "C:\\Vlad\\Gits\\ControlWorkUE\\Source\\ControlWorkUE\\Private\\ZombieCharacter.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+			"@C:\\Vlad\\Gits\\ControlWorkUE\\.vscode\\compileCommands_Default\\ControlWorkUE.0.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Source"
+	},
+	{
+		"file": "C:\\Vlad\\Gits\\ControlWorkUE\\Source\\ControlWorkUE\\Private\\ZombieWorldManager.cpp",
+		"arguments": [
+			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+			"@C:\\Vlad\\Gits\\ControlWorkUE\\.vscode\\compileCommands_Default\\ControlWorkUE.0.rsp"
+		],
+		"directory": "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Source"
+	},
+	{
 		"file": "C:\\Vlad\\Gits\\ControlWorkUE\\Source\\ControlWorkUE\\Variant_Combat\\AI\\CombatAIController.cpp",
 		"arguments": [
 			"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",

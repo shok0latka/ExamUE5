@@ -10,6 +10,9 @@
 class USpringArmComponent;
 class UCameraComponent;
 class UInputAction;
+class UInputMappingContext;
+class AMagicProjectile;
+class UNiagaraSystem;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -49,6 +52,23 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* MouseLookAction;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Magic|Input")
+	TObjectPtr<UInputMappingContext> SpellMappingContext;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Magic|Input")
+	TObjectPtr<UInputAction> FireballInputAction;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Magic|Input")
+	TObjectPtr<UInputAction> StunInputAction;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Magic|Fireball")
+	TSubclassOf<AMagicProjectile> FireballClass;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Magic|Fireball", meta=(ClampMin="0.1"))
+	float FireballCooldown = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Magic|Stun", meta=(ClampMin="0"))
+	float StunRadius = 450.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Magic|Stun", meta=(ClampMin="0"))
+	float StunDuration = 3.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Magic|Stun")
+	TObjectPtr<UNiagaraSystem> StunCastEffect;
+
 public:
 
 	/** Constructor */
@@ -58,6 +78,8 @@ protected:
 
 	/** Initialize input action bindings */
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	virtual void PossessedBy(AController* NewController) override;
+	virtual void UnPossessed() override;
 
 protected:
 
@@ -66,6 +88,11 @@ protected:
 
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
+	void CastFireball(const FInputActionValue& Value);
+	void CastStun(const FInputActionValue& Value);
+	void CastFireballKey();
+	void CastStunKey();
+	float NextFireballTime = 0.0f;
 
 public:
 

@@ -10,6 +10,17 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "InputCoreTypes.h"
+#include "MagicProjectile.h"
+#include "ZombieCharacter.h"
+#include "EnhancedInputSubsystems.h"
+#include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "CollisionShape.h"
+#include "Engine/OverlapResult.h"
 #include "ControlWorkUE.h"
 
 AControlWorkUECharacter::AControlWorkUECharacter()
@@ -65,11 +76,106 @@ void AControlWorkUECharacter::SetupPlayerInputComponent(UInputComponent* PlayerI
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AControlWorkUECharacter::Look);
+		if (FireballInputAction)
+		{
+			EnhancedInputComponent->BindAction(FireballInputAction, ETriggerEvent::Started, this, &AControlWorkUECharacter::CastFireball);
+		}
+		if (StunInputAction)
+		{
+			EnhancedInputComponent->BindAction(StunInputAction, ETriggerEvent::Started, this, &AControlWorkUECharacter::CastStun);
+		}
 	}
-	else
+	PlayerInputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AControlWorkUECharacter::CastFireballKey);
+	PlayerInputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &AControlWorkUECharacter::CastStunKey);
+}
+
+void AControlWorkUECharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	if (APlayerController* PC = Cast<APlayerController>(NewController))
 	{
-		UE_LOG(LogControlWorkUE, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
+		if (ULocalPlayer* LocalPlayer = PC->GetLocalPlayer())
+		{
+			if (UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>())
+			{
+				if (SpellMappingContext)
+				{
+					Subsystem->AddMappingContext(SpellMappingContext, 1);
+				}
+			}
+		}
 	}
+}
+
+void AControlWorkUECharacter::UnPossessed()
+{
+	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	{
+		if (ULocalPlayer* LocalPlayer = PC->GetLocalPlayer())
+		{
+			if (UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>())
+			{
+				if (SpellMappingContext)
+				{
+					Subsystem->RemoveMappingContext(SpellMappingContext);
+				}
+			}
+		}
+	}
+	Super::UnPossessed();
+}
+
+void AControlWorkUECharacter::CastFireball(const FInputActionValue&)
+{
+	if (!GetController() || GetWorld()->GetTimeSeconds() < NextFireballTime)
+	{
+		return;
+	}
+	const FVector AimDirection = GetController()->GetControlRotation().Vector();
+	const FVector SpawnLocation = GetActorLocation() + FVector(0, 0, 55.0f) + AimDirection * 125.0f;
+	FActorSpawnParameters Params;
+	Params.Owner = this;
+	Params.Instigator = this;
+	UClass* ProjectileClass = FireballClass.Get();
+	if (!ProjectileClass) ProjectileClass = AMagicProjectile::StaticClass();
+	if (GetWorld()->SpawnActor<AMagicProjectile>(ProjectileClass, SpawnLocation, AimDirection.Rotation(), Params))
+	{
+		NextFireballTime = GetWorld()->GetTimeSeconds() + FireballCooldown;
+	}
+}
+
+void AControlWorkUECharacter::CastFireballKey()
+{
+	CastFireball(FInputActionValue());
+}
+
+void AControlWorkUECharacter::CastStun(const FInputActionValue&)
+{
+	if (StunCastEffect)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, StunCastEffect, GetActorLocation());
+	}
+	TArray<FOverlapResult> Overlaps;
+	FCollisionQueryParams Query;
+	Query.AddIgnoredActor(this);
+	GetWorld()->OverlapMultiByObjectType(Overlaps, GetActorLocation(), FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(StunRadius), Query);
+	TSet<AZombieCharacter*> Stunned;
+	for (const FOverlapResult& Result : Overlaps)
+	{
+		if (AZombieCharacter* Zombie = Cast<AZombieCharacter>(Result.GetActor()))
+		{
+			if (!Stunned.Contains(Zombie))
+			{
+				Stunned.Add(Zombie);
+				Zombie->Stun(StunDuration);
+			}
+		}
+	}
+}
+
+void AControlWorkUECharacter::CastStunKey()
+{
+	CastStun(FInputActionValue());
 }
 
 void AControlWorkUECharacter::Move(const FInputActionValue& Value)

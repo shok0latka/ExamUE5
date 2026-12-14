@@ -18,7 +18,12 @@ public class ControlWorkUE : ModuleRules
 			"StateTreeModule",
 			"GameplayStateTreeModule",
 			"UMG",
-			"Slate"
+			"Slate",
+			"GameplayTasks",
+			"UMG",
+			"SlateCore",
+    		"NavigationSystem",
+    		"Niagara"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
